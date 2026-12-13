@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIRE &amp; ICE — Indian Financial Independence &amp; Capital Estimator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            canvas: '#F7F5F0',
+            ink: '#111827',
+            fire: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              500: '#EA580C',
+              600: '#C2410C',
+              700: '#9A3412',
+            },
+            ice: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              500: '#0284C7',
+              600: '#0369A1',
+              700: '#075985',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #111827;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E7E3DC;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    input[type="range"] {
+      accent-color: #EA580C;
+    }
+    .ice-theme input[type="range"] {
+      accent-color: #0284C7;
+    }
+    /* Custom subtle scrollbars for tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #D6D1C7;
+      border-radius: 999px;
+    }
+    .calc-btn {
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .calc-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#E7E3DC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-600 via-amber-500 to-sky-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="flame" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="font-serif text-lg font-bold tracking-tight text-slate-900">FIRE <span class="text-slate-400 font-normal">&amp;</span> ICE</span>
+          <span class="hidden sm:block text-[11px] text-slate-500 font-medium tracking-wide uppercase">INR Wealth &amp; Capital Studio</span>
+        </div>
+      </div>
+
+      <!-- Primary Module Tabs -->
+      <nav aria-label="Main modules" class="flex items-center bg-[#F3F0EA] p-1 rounded-xl border border-[#E7E3DC]">
+        <button id="tab-fire" type="button" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-orange-700 shadow-sm">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span>FIRE</span>
+        </button>
+        <button id="tab-compare" type="button" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Scenarios</span>
+          <span class="md:hidden">Compare</span>
+          <span id="scenario-count-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">3</span>
+        </button>
+        <button id="tab-ice" type="button" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
+          <span>ICE</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-format-toggle" type="button" title="Switch between Crore/Lakh compact format and Exact INR" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E7E3DC] bg-[#FAF8F5] text-slate-700 hover:bg-slate-100 transition-colors">
+          <span class="text-slate-400">₹</span>
+          <span id="format-toggle-label">Cr / L</span>
+        </button>
+        <button id="btn-open-calc" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-sm">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Mini Calc</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== MODULE 1: FIRE SIMULATOR ==================== -->
+    <section id="view-fire" class="space-y-6">
+      <!-- Intro Header + Quick Presets -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-semibold mb-2">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            <span>FIRE Module · Grounded in FIRE.xlsx</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Financial Independence &amp; Corpus Simulator</h1>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">Model your Indian Rupee corpus growth, annual withdrawals, and inflation-adjusted expenses from today through your target plan age.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500 mr-1">Presets:</span>
+          <button type="button" data-preset="excel" class="fire-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E3DC] hover:border-orange-300 hover:bg-orange-50 text-slate-700 transition-colors">FIRE.xlsx Base</button>
+          <button type="button" data-preset="highInflation" class="fire-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E3DC] hover:border-orange-300 hover:bg-orange-50 text-slate-700 transition-colors">10% Inflation Stress</button>
+          <button type="button" data-preset="equityGrowth" class="fire-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E3DC] hover:border-orange-300 hover:bg-orange-50 text-slate-700 transition-colors">10% Equity Return</button>
+          <button type="button" data-preset="earlyFire" class="fire-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E3DC] hover:border-orange-300 hover:bg-orange-50 text-slate-700 transition-colors">Early Retire (45)</button>
+        </div>
+      </div>
+
+      <!-- Main Grid: Inputs (Left) + KPIs & Charts (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Panel: Controls -->
+        <aside class="lg:col-span-4 card p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-[#EFECE6] pb-3">
+            <h2 class="font-semibold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-orange-600"></i>
+              <span>Simulation Parameters</span>
+            </h2>
+            <button id="btn-fire-reset" type="button" class="text-xs font-medium text-slate-500 hover:text-orange-600 transition-colors">Reset</button>
+          </div>
+
+          <!-- Ages Row -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="fire-current-age" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Current Age</label>
+              <input id="fire-current-age" type="number" min="18" max="85" value="55" class="w-full px-2.5 py-2 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="fire-retire-age" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Retire Age</label>
+              <input id="fire-retire-age" type="number" min="25" max="95" value="65" class="w-full px-2.5 py-2 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="fire-plan-age" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Plan Until</label>
+              <input id="fire-plan-age" type="number" min="40" max="110" value="85" class="w-full px-2.5 py-2 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500" />
+            </div>
+          </div>
+
+          <!-- Amount Invested -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-baseline">
+              <label for="fire-corpus" class="text-xs font-semibold text-slate-700">Amount Invested (INR)</label>
+              <span id="fire-corpus-words" class="text-xs font-semibold text-orange-700 tabular-nums">₹5.00 Cr</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+              <input id="fire-corpus" type="number" min="100000" step="500000" value="50000000" class="w-full pl-7 pr-3 py-2 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500" />
+            </div>
+            <input id="fire-corpus-slider" type="range" min="1000000" max="200000000" step="1000000" value="50000000" class="w-full h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Monthly Expenses Today -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-baseline">
+              <label for="fire-expense" class="text-xs font-semibold text-slate-700">Monthly Expenses Today (INR)</label>
+              <span id="fire-expense-words" class="text-xs font-semibold text-slate-600 tabular-nums">₹1.50 L/mo</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+              <input id="fire-expense" type="number" min="5000" step="5000" value="150000" class="w-full pl-7 pr-3 py-2 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500" />
+            </div>
+            <input id="fire-expense-slider" type="range" min="20000" max="1000000" step="5000" value="150000" class="w-full h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Rates -->
+          <div class="space-y-4 pt-1">
+            <!-- Inflation Rate -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center">
+                <label for="fire-inflation" class="text-xs font-semibold text-slate-700">Inflation Rate (%)</label>
+                <div class="flex items-center gap-1">
+                  <input id="fire-inflation" type="number" min="0" max="25" step="0.1" value="8" class="w-16 px-2 py-1 text-right rounded-md border border-[#DCD7CE] bg-[#FAF8F5] text-xs font-semibold tabular-nums focus:outline-none focus:border-orange-500" />
+                  <span class="text-xs text-slate-500">%</span>
+                </div>
+              </div>
+              <input id="fire-inflation-slider" type="range" min="1" max="15" step="0.1" value="8" class="w-full h-1.5 rounded-lg cursor-pointer" />
+            </div>
+
+            <!-- Expected Return -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center">
+                <label for="fire-return" class="text-xs font-semibold text-slate-700">Expected Return (%)</label>
+                <div class="flex items-center gap-1">
+                  <input id="fire-return" type="number" min="0" max="30" step="0.1" value="7.5" class="w-16 px-2 py-1 text-right rounded-md border border-[#DCD7CE] bg-[#FAF8F5] text-xs font-semibold tabular-nums focus:outline-none focus:border-orange-500" />
+                  <span class="text-xs text-slate-500">%</span>
+                </div>
+              </div>
+              <input id="fire-return-slider" type="range" min="2" max="18" step="0.1" value="7.5" class="w-full h-1.5 rounded-lg cursor-pointer" />
+            </div>
+
+            <!-- Withdrawal Rate -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center">
+                <label for="fire-withdrawal" class="text-xs font-semibold text-slate-700">Annual Withdrawal Rate (%)</label>
+                <div class="flex items-center gap-1">
+                  <input id="fire-withdrawal" type="number" min="0.5" max="20" step="0.1" value="4" class="w-16 px-2 py-1 text-right rounded-md border border-[#DCD7CE] bg-[#FAF8F5] text-xs font-semibold tabular-nums focus:outline-none focus:border-orange-500" />
+                  <span class="text-xs text-slate-500">%</span>
+                </div>
+              </div>
+              <input id="fire-withdrawal-slider" type="range" min="1" max="10" step="0.1" value="4" class="w-full h-1.5 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Formula Mode Toggle -->
+          <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Compounding Logic</span>
+              <span id="formula-mode-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">FIRE.xlsx Exact</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-mode-excel" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors">Excel Exact</button>
+              <button id="btn-mode-net" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#DCD7CE] text-slate-600 hover:bg-slate-50 transition-colors">Net Drawdown</button>
+            </div>
+            <p id="formula-mode-desc" class="text-[11px] text-slate-500 leading-relaxed">
+              Matches <code class="text-slate-700 font-semibold">FIRE.xlsx</code> cell-for-cell: <code class="text-slate-700">C[t] = C[t-1] + (C[t-1] - W[t-1]) × r</code>.
+            </p>
+          </div>
+
+          <!-- Save Scenario -->
+          <div class="pt-1 space-y-2">
+            <label for="scenario-name-input" class="block text-xs font-semibold text-slate-700">Save to Comparative Dashboard</label>
+            <div class="flex gap-2">
+              <input id="scenario-name-input" type="text" placeholder="e.g., Moderate 9% Return" class="flex-1 px-3 py-2 rounded-lg border border-[#DCD7CE] bg-white text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500" />
+              <button id="btn-save-scenario" type="button" class="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Save</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Panel: KPIs & Charts -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="card p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Corpus at Age <span id="kpi-final-age">85</span></span>
+                <i data-lucide="trending-up" class="w-4 h-4 text-orange-500"></i>
+              </div>
+              <div id="kpi-final-corpus" class="text-xl font-bold text-slate-900 mt-1.5 tabular-nums">₹40.37 Cr</div>
+              <div id="kpi-final-corpus-sub" class="text-[11px] text-slate-500 mt-1 tabular-nums">8.07× initial capital</div>
+            </div>
+
+            <div class="card p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>At Retire Age <span id="kpi-retire-age">65</span></span>
+                <i data-lucide="milestone" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <div id="kpi-retire-corpus" class="text-xl font-bold text-slate-900 mt-1.5 tabular-nums">₹10.05 Cr</div>
+              <div id="kpi-retire-sub" class="text-[11px] text-emerald-700 font-medium mt-1 tabular-nums">Withdrawal covers 103%</div>
+            </div>
+
+            <div class="card p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Year-1 Cash Flow</span>
+                <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div id="kpi-yr1-withdrawal" class="text-xl font-bold text-slate-900 mt-1.5 tabular-nums">₹21.50 L</div>
+              <div id="kpi-yr1-expense" class="text-[11px] text-slate-500 mt-1 tabular-nums">vs ₹19.44 L expense</div>
+            </div>
+
+            <div class="card p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Expense Crossover</span>
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
+              </div>
+              <div id="kpi-crossover-age" class="text-xl font-bold text-rose-600 mt-1.5 tabular-nums">Age 70</div>
+              <div id="kpi-crossover-sub" class="text-[11px] text-slate-500 mt-1">Expenses exceed withdrawal</div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 gap-6">
+            <!-- Chart 1: Withdrawal vs Inflation-Adjusted Expenses -->
+            <div class="card p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-semibold text-slate-900 text-sm">Annual Withdrawal vs. Inflation-Adjusted Expenses</h3>
+                  <p class="text-xs text-slate-500">Identify the exact age where inflation outpaces your scheduled withdrawal rate.</p>
+                </div>
+                <span id="fire-gap-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-auto">Shortfall begins at Age 70</span>
+              </div>
+              <div class="relative h-72">
+                <canvas id="chart-fire-cashflow"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Corpus Trajectory -->
+            <div class="card p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-semibold text-slate-900 text-sm">Projected Portfolio Corpus Trajectory (INR)</h3>
+                  <p class="text-xs text-slate-500">Compounded year-by-year portfolio value across your planning horizon.</p>
+                </div>
+                <button id="btn-audit-fire-yr1" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-700 hover:text-orange-800 self-start sm:self-auto">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Audit Formula in Mini Calc</span>
+                </button>
+              </div>
+              <div class="relative h-72">
+                <canvas id="chart-fire-corpus"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Year-by-Year Schedule Table -->
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-[#EFECE6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-semibold text-slate-900">Year-by-Year FIRE Schedule</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Click <strong>Verify</strong> on any age to inspect the exact arithmetic in the Mini Calculator.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-fire-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#DCD7CE] bg-white hover:bg-slate-50 text-slate-700 transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96 table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-[#FAF8F5] border-b border-[#E7E3DC] text-[11px] uppercase tracking-wider text-slate-500 z-10">
+              <tr>
+                <th class="py-3 px-4 font-semibold">Age</th>
+                <th class="py-3 px-4 font-semibold text-right">Portfolio Corpus</th>
+                <th class="py-3 px-4 font-semibold text-right">Annual Withdrawal</th>
+                <th class="py-3 px-4 font-semibold text-right">Annual Expense</th>
+                <th class="py-3 px-4 font-semibold text-right">Surplus / Deficit</th>
+                <th class="py-3 px-4 font-semibold text-right">Coverage</th>
+                <th class="py-3 px-4 font-semibold text-center">Verify</th>
+              </tr>
+            </thead>
+            <tbody id="fire-table-body" class="divide-y divide-[#F0EDE7] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 1B: SCENARIO COMPARE ==================== -->
+    <section id="view-compare" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-2">
+            <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+            <span>Comparative Simulation Dashboard</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Side-by-Side Scenario Comparison</h1>
+          <p class="text-sm text-slate-600 mt-1">Compare how inflation shocks, return assumptions, or corpus sizes alter your long-term FIRE trajectory.</p>
+        </div>
+        <button id="btn-go-add-scenario" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold transition-colors self-start sm:self-auto">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>Configure New Scenario</span>
+        </button>
+      </div>
+
+      <!-- Comparative Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="font-semibold text-slate-900 text-sm mb-1">Corpus Trajectory Across Scenarios</h3>
+          <p class="text-xs text-slate-500 mb-4">Projected portfolio value by age for every saved scenario.</p>
+          <div class="relative h-72">
+            <canvas id="chart-compare-corpus"></canvas>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-slate-900 text-sm mb-1">Annual Surplus / Deficit Trajectory</h3>
+          <p class="text-xs text-slate-500 mb-4">Annual withdrawal minus inflation-adjusted expenses (above ₹0 = surplus).</p>
+          <div class="relative h-72">
+            <canvas id="chart-compare-surplus"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-[#EFECE6]">
+          <h3 class="font-semibold text-slate-900">Saved Scenarios Matrix</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Load any scenario back into the FIRE simulator or remove custom entries.</p>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-[#FAF8F5] border-b border-[#E7E3DC] text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-3 px-4 font-semibold">Scenario</th>
+                <th class="py-3 px-4 font-semibold text-right">Initial Corpus</th>
+                <th class="py-3 px-4 font-semibold text-right">Infl / Ret / Wdr</th>
+                <th class="py-3 px-4 font-semibold text-right">At Retire Age</th>
+                <th class="py-3 px-4 font-semibold text-right">Final Corpus</th>
+                <th class="py-3 px-4 font-semibold text-right">Crossover Age</th>
+                <th class="py-3 px-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="compare-table-body" class="divide-y divide-[#F0EDE7] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2: ICE CAPITAL ESTIMATOR ==================== -->
+    <section id="view-ice" class="hidden ice-theme space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-semibold mb-2">
+            <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
+            <span>ICE Module · Inflation-Adjusted Capital Estimator</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Required Capital for Tax &amp; Dual-Inflation Reality</h1>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">Ascertain the exact INR capital needed today to sustain your current lifestyle for a chosen period after income tax, general CPI inflation, and India's steeper medical inflation.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500">Benchmarks:</span>
+          <button id="btn-apply-mospi-cpi" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-sky-200 hover:bg-sky-50 text-sky-800 transition-colors">Apply MoSPI CPI (6.09%)</button>
+          <button id="btn-apply-med-bench" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-sky-200 hover:bg-sky-50 text-sky-800 transition-colors">Apply Med Inflation (13%)</button>
+        </div>
+      </div>
+
+      <!-- Main Grid: ICE Form (Left) + Capital Output & Charts (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Panel: ICE Inputs -->
+        <aside class="lg:col-span-4 card p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-[#EFECE6] pb-3">
+            <h2 class="font-semibold text-slate-900 flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-sky-600"></i>
+              <span>Capital Parameters</span>
+            </h2>
+            <button id="btn-ice-reset" type="button" class="text-xs font-medium text-slate-500 hover:text-sky-600 transition-colors">Reset</button>
+          </div>
+
+          <!-- Chosen Period -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="ice-period" class="text-xs font-semibold text-slate-700">Chosen Period (Years)</label>
+              <div class="flex items-center gap-1">
+                <input id="ice-period" type="number" min="1" max="60" value="25" class="w-16 px-2 py-1 text-right rounded-md border border-[#DCD7CE] bg-[#FAF8F5] text-xs font-semibold tabular-nums focus:outline-none focus:border-sky-500" />
+                <span class="text-xs text-slate-500">yrs</span>
+              </div>
+            </div>
+            <input id="ice-period-slider" type="range" min="1" max="50" step="1" value="25" class="w-full h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Current Monthly Spend -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-baseline">
+              <label for="ice-spend" class="text-xs font-semibold text-slate-700">Current Monthly Spend (INR)</label>
+              <span id="ice-spend-annual" class="text-xs font-semibold text-sky-700 tabular-nums">₹18.00 L/yr</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+              <input id="ice-spend" type="number" min="5000" step="5000" value="150000" class="w-full pl-7 pr-3 py-2 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            </div>
+            <input id="ice-spend-slider" type="range" min="20000" max="1000000" step="5000" value="150000" class="w-full h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Healthcare Share of Spend -->
+          <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-100 space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="ice-med-share" class="text-xs font-semibold text-slate-700">Medical Share of Spend</label>
+              <span id="ice-med-share-label" class="text-xs font-bold text-sky-700 tabular-nums">15%</span>
+            </div>
+            <input id="ice-med-share" type="range" min="0" max="100" step="1" value="15" class="w-full h-1.5 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-600 tabular-nums">
+              <span>General (CPI): <strong id="ice-gen-split">₹1,27,500/mo</strong></span>
+              <span>Medical: <strong id="ice-med-split">₹22,500/mo</strong></span>
+            </div>
+          </div>
+
+          <!-- CPI & Medical Inflation -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="ice-cpi" class="block text-xs font-semibold text-slate-700">General CPI (%)</label>
+              <div class="relative">
+                <input id="ice-cpi" type="number" min="0" max="25" step="0.01" value="6.09" class="w-full px-3 py-2 pr-7 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:border-sky-500" />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label for="ice-med-inf" class="block text-xs font-semibold text-slate-700">Medical Infl. (%)</label>
+              <div class="relative">
+                <input id="ice-med-inf" type="number" min="0" max="30" step="0.1" value="13.0" class="w-full px-3 py-2 pr-7 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] text-sm font-semibold tabular-nums focus:outline-none focus:border-sky-500" />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pre-Tax Interest Rate -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="ice-rate" class="text-xs font-semibold text-slate-700">Pre-Tax Interest Rate (%)</label>
+              <div class="flex items-center gap-1">
+                <input id="ice-rate" type="number" min="0" max="25" step="0.1" value="7.5" class="w-16 px-2 py-1 text-right rounded-md border border-[#DCD7CE] bg-[#FAF8F5] text-xs font-semibold tabular-nums focus:outline-none focus:border-sky-500" />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+            <input id="ice-rate-slider" type="range" min="1" max="16" step="0.1" value="7.5" class="w-full h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Income Tax Rate -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="ice-tax" class="text-xs font-semibold text-slate-700">Income Tax Rate (%)</label>
+              <div class="flex items-center gap-1">
+                <input id="ice-tax" type="number" min="0" max="50" step="0.5" value="30" class="w-16 px-2 py-1 text-right rounded-md border border-[#DCD7CE] bg-[#FAF8F5] text-xs font-semibold tabular-nums focus:outline-none focus:border-sky-500" />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-tax="0" class="tax-preset-btn py-1 rounded-md text-xs font-semibold border border-[#DCD7CE] bg-white text-slate-600 hover:bg-sky-50">0%</button>
+              <button type="button" data-tax="10" class="tax-preset-btn py-1 rounded-md text-xs font-semibold border border-[#DCD7CE] bg-white text-slate-600 hover:bg-sky-50">10%</button>
+              <button type="button" data-tax="20" class="tax-preset-btn py-1 rounded-md text-xs font-semibold border border-[#DCD7CE] bg-white text-slate-600 hover:bg-sky-50">20%</button>
+              <button type="button" data-tax="30" class="tax-preset-btn py-1 rounded-md text-xs font-semibold border border-sky-600 bg-sky-600 text-white">30%</button>
+            </div>
+            <div class="text-[11px] text-slate-500 flex justify-between pt-0.5">
+              <span>Post-Tax Interest Yield:</span>
+              <strong id="ice-net-yield" class="text-sky-700 tabular-nums">5.25% p.a.</strong>
+            </div>
+          </div>
+
+          <!-- Capital Appreciation & LTCG -->
+          <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <label for="ice-cap-app" class="text-xs font-semibold text-emerald-950">Capital Appreciation (% p.a.)</label>
+              <div class="flex items-center gap-1">
+                <input id="ice-cap-app" type="number" min="0" max="25" step="0.1" value="4.0" class="w-16 px-2 py-1 text-right rounded-md border border-emerald-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:border-emerald-600" />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+            <input id="ice-cap-app-slider" type="range" min="0" max="15" step="0.1" value="4.0" class="w-full h-1.5 rounded-lg cursor-pointer" />
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <label for="ice-ltcg" class="text-[11px] font-medium text-slate-600">Appreciation / LTCG Tax (%)</label>
+              <div class="flex items-center gap-1">
+                <input id="ice-ltcg" type="number" min="0" max="40" step="0.5" value="12.5" class="w-16 px-2 py-0.5 text-right rounded-md border border-[#DCD7CE] bg-white text-[11px] font-semibold tabular-nums focus:outline-none focus:border-emerald-600" />
+                <span class="text-[11px] text-slate-500">%</span>
+              </div>
+            </div>
+            <div class="text-[11px] text-emerald-900 flex justify-between border-t border-emerald-200/70 pt-1.5">
+              <span>Total Post-Tax Growth:</span>
+              <strong id="ice-total-growth" class="tabular-nums">8.75% p.a.</strong>
+            </div>
+          </div>
+
+          <!-- End-of-Period Capital Goal -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-semibold text-slate-700">Capital Goal After Year <span id="ice-goal-years">25</span></span>
+            <div class="grid grid-cols-3 gap-1 rounded-lg border border-[#DCD7CE] p-0.5 bg-[#FAF8F5]">
+              <button id="btn-goal-principal" type="button" class="px-1.5 py-1.5 rounded-md text-[11px] font-semibold bg-sky-600 text-white transition-colors">Keep Principal</button>
+              <button id="btn-goal-real" type="button" class="px-1.5 py-1.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors">Keep Real</button>
+              <button id="btn-goal-deplete" type="button" class="px-1.5 py-1.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors">Deplete ₹0</button>
+            </div>
+            <div id="ice-advisor-banner" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1.5">
+              <div id="ice-advisor-text"></div>
+              <button id="btn-apply-suggested-app" type="button" class="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] transition-colors">Apply Suggested Appreciation</button>
+            </div>
+          </div>
+
+          <!-- Withdrawal Timing -->
+          <div class="pt-1 flex items-center justify-between text-xs border-t border-[#EFECE6]">
+            <span class="font-semibold text-slate-700">Withdrawal Timing</span>
+            <div class="inline-flex rounded-lg border border-[#DCD7CE] p-0.5 bg-[#FAF8F5]">
+              <button id="btn-ice-end" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white">Year-End</button>
+              <button id="btn-ice-start" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600">Year-Start</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Panel: Hero Required Capital + Charts -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Hero Capital Banner -->
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950 text-white p-6 shadow-md border border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-widest text-sky-300">Capital Needed Today (PV)</div>
+                <div id="ice-kpi-capital" class="font-serif text-3xl sm:text-4xl font-bold mt-1 tabular-nums">₹6.34 Cr</div>
+                <div id="ice-kpi-exact" class="text-xs text-slate-300 mt-1 tabular-nums">Exact: ₹6,34,00,000 · Depletes cleanly to ₹0 in Year 25</div>
+              </div>
+              <button id="btn-audit-ice" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors self-start sm:self-center shrink-0">
+                <i data-lucide="calculator" class="w-4 h-4 text-sky-300"></i>
+                <span>Verify Math</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/10">
+              <div>
+                <div class="text-[11px] text-slate-400">Closing Capital (Yr <span id="ice-kpi-end-yr">25</span>)</div>
+                <div id="ice-kpi-closing" class="text-base font-bold text-emerald-300 tabular-nums mt-0.5">₹4.53 Cr</div>
+                <div id="ice-kpi-runway" class="text-[11px] text-sky-300 mt-0.5">Continues +3 more yrs</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">Cumulative Spend</div>
+                <div id="ice-kpi-total-spend" class="text-base font-bold text-white tabular-nums mt-0.5">₹13.10 Cr</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">Extra Capital (Tax Drag)</div>
+                <div id="ice-kpi-tax-drag" class="text-base font-bold text-amber-300 tabular-nums mt-0.5">+₹1.64 Cr</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400">Extra Capital (Med Infl.)</div>
+                <div id="ice-kpi-med-drag" class="text-base font-bold text-rose-300 tabular-nums mt-0.5">+₹1.48 Cr</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ICE Charts -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card p-5">
+              <h3 class="font-semibold text-slate-900 text-sm mb-1">Capital Trajectory &amp; Post-Period Continuation</h3>
+              <p class="text-xs text-slate-500 mb-4">Solid blue: chosen period; dashed emerald: continuation past Year <span id="ice-chart-yr">25</span>.</p>
+              <div class="relative h-72">
+                <canvas id="chart-ice-depletion"></canvas>
+              </div>
+            </div>
+            <div class="card p-5">
+              <h3 class="font-semibold text-slate-900 text-sm mb-1">General vs. Medical Spend Surge</h3>
+              <p class="text-xs text-slate-500 mb-4">Notice how medical costs expand as a share of total spending over time.</p>
+              <div class="relative h-72">
+                <canvas id="chart-ice-spend"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ICE Depletion Proof Table -->
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-[#EFECE6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-semibold text-slate-900">ICE Year-by-Year Capital Schedule</h3>
+            <p id="ice-table-subtitle" class="text-xs text-slate-500 mt-0.5">Verifies post-tax interest + capital appreciation sustaining CPI &amp; Medical expenses with continuing capital after Year <span id="ice-table-years">25</span>.</p>
+          </div>
+          <button id="btn-export-ice-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#DCD7CE] bg-white hover:bg-slate-50 text-slate-700 transition-colors self-start sm:self-auto">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto max-h-96 table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-[#FAF8F5] border-b border-[#E7E3DC] text-[11px] uppercase tracking-wider text-slate-500 z-10">
+              <tr>
+                <th class="py-3 px-4 font-semibold">Year</th>
+                <th class="py-3 px-4 font-semibold text-right">Opening Capital</th>
+                <th class="py-3 px-4 font-semibold text-right">Net Interest</th>
+                <th class="py-3 px-4 font-semibold text-right">Net Appreciation</th>
+                <th class="py-3 px-4 font-semibold text-right">General (CPI)</th>
+                <th class="py-3 px-4 font-semibold text-right">Medical Spend</th>
+                <th class="py-3 px-4 font-semibold text-right">Closing Capital</th>
+                <th class="py-3 px-4 font-semibold text-center">Verify</th>
+              </tr>
+            </thead>
+            <tbody id="ice-table-body" class="divide-y divide-[#F0EDE7] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reliable Indian Inflation Data Sources -->
+      <div class="card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EFECE6] pb-3">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-slate-900">Reliable Indian Inflation Data Sources</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Verify live CPI, Food, Health, and Industrial Worker inflation benchmarks directly from official Indian institutions.</p>
+          </div>
+          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 self-start sm:self-auto">Verified Official Portals</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <a href="https://www.mospi.gov.in/themes/product/9-consumer-price-index-cpi" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-[#E7E3DC] bg-[#FAF8F5] hover:bg-white hover:border-sky-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">MoSPI · GoI</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600"></i>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-900 mt-1">Consumer Price Index (CPI) Portal</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Official monthly All-India headline CPI (Base 2024=100; Oct 2026: 6.09%) and CFPI food inflation (8.94%) press releases.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 mt-3 inline-flex items-center gap-1">Open MoSPI CPI →</span>
+          </a>
+
+          <a href="https://esankhyiki.mospi.gov.in/macroindicators?product=cpi" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-[#E7E3DC] bg-[#FAF8F5] hover:bg-white hover:border-sky-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">MoSPI eSankhyiki</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600"></i>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-900 mt-1">CPI Health Sub-Index &amp; Macro Data</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Granular Rural &amp; Urban CPI Health group indices (Oct 2026 Rural Health: 1.98%, Urban Health: 2.16% — covers generic medicines &amp; basic basket).</p>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 mt-3 inline-flex items-center gap-1">Open eSankhyiki →</span>
+          </a>
+
+          <a href="https://data.rbi.org.in/DBIE/#/dbie/home" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-[#E7E3DC] bg-[#FAF8F5] hover:bg-white hover:border-sky-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Reserve Bank of India</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600"></i>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-900 mt-1">Database on Indian Economy (DBIE)</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">RBI's unified time-series warehouse for historical CPI, WPI, deposit rates, and Household Inflation Expectations surveys.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 mt-3 inline-flex items-center gap-1">Open RBI DBIE →</span>
+          </a>
+
+          <a href="https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-[#E7E3DC] bg-[#FAF8F5] hover:bg-white hover:border-sky-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">RBI Bulletin</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600"></i>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-900 mt-1">Monthly Prices &amp; Production Tables</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Current Statistics tables 19(a)–19(c) for Rural, Urban, and Combined CPI along with Wholesale Price Index (WPI) releases.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 mt-3 inline-flex items-center gap-1">Open RBI Bulletin →</span>
+          </a>
+
+          <a href="https://labourbureau.gov.in/dashboard/cpiw" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-[#E7E3DC] bg-[#FAF8F5] hover:bg-white hover:border-sky-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Labour Bureau · GoI</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600"></i>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-900 mt-1">CPI for Industrial Workers (CPI-IW)</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Official retail price index for urban industrial centres used across India for Dearness Allowance (DA) and wage revisions.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 mt-3 inline-flex items-center gap-1">Open CPI-IW Dashboard →</span>
+          </a>
+
+          <a href="https://financialservices.gov.in/insurance-regulatory-and-development-authority-india-irdai" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl border border-[#E7E3DC] bg-[#FAF8F5] hover:bg-white hover:border-sky-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Healthcare Benchmark</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600"></i>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-900 mt-1">IRDAI &amp; Private Medical Inflation</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">While MoSPI's CPI Health basket tracks basic medicines (~2–3.5%), private hospitalisation &amp; claims inflation in India typically runs <strong>12%–14% p.a.</strong></p>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700 mt-3 inline-flex items-center gap-1">Open IRDAI Portal →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MINI CALCULATOR & FORMULA VERIFIER DRAWER ==================== -->
+  <div id="calc-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:justify-end p-0 sm:p-5 bg-slate-900/35 backdrop-blur-[2px]">
+    <div class="w-full sm:w-[400px] max-h-[90vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E7E3DC] flex flex-col overflow-hidden">
+      <!-- Drawer Header -->
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="calculator" class="w-4 h-4 text-amber-400"></i>
+          <span class="font-semibold text-sm">Verification Mini Calculator</span>
+        </div>
+        <button id="btn-close-calc" type="button" class="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition-colors" aria-label="Close calculator">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Calc Mode Switcher -->
+      <div class="px-4 pt-3 pb-2 bg-[#FAF8F5] border-b border-[#E7E3DC] flex gap-1.5">
+        <button id="calc-tab-keypad" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#DCD7CE] text-slate-900 shadow-sm">INR Calculator</button>
+        <button id="calc-tab-audit" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Formula Audit</button>
+      </div>
+
+      <!-- Tab 1: Standard INR Calculator -->
+      <div id="calc-panel-keypad" class="p-4 space-y-3 overflow-y-auto">
+        <!-- Display -->
+        <div class="p-3.5 rounded-xl bg-slate-950 text-right space-y-1">
+          <div id="calc-expr" class="text-xs text-slate-400 min-h-[16px] truncate tabular-nums">0</div>
+          <div id="calc-display" class="text-2xl font-bold text-white truncate tabular-nums">0</div>
+          <div id="calc-inr-helper" class="text-[11px] text-amber-300/90 tabular-nums">₹0</div>
+        </div>
+
+        <!-- Memory Row -->
+        <div class="grid grid-cols-4 gap-1.5 text-[11px] font-semibold">
+          <button type="button" data-calc="MC" class="calc-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">MC</button>
+          <button type="button" data-calc="MR" class="calc-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">MR</button>
+          <button type="button" data-calc="M+" class="calc-btn py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">M+</button>
+          <button type="button" data-calc="BACK" class="calc-btn py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700">⌫</button>
+        </div>
+
+        <!-- Main Keypad -->
+        <div class="grid grid-cols-4 gap-2 text-sm font-semibold">
+          <button type="button" data-calc="C" class="calc-btn py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800">C</button>
+          <button type="button" data-calc="(" class="calc-btn py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">(</button>
+          <button type="button" data-calc=")" class="calc-btn py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">)</button>
+          <button type="button" data-calc="/" class="calc-btn py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900">÷</button>
+
+          <button type="button" data-calc="7" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">7</button>
+          <button type="button" data-calc="8" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">8</button>
+          <button type="button" data-calc="9" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">9</button>
+          <button type="button" data-calc="*" class="calc-btn py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900">×</button>
+
+          <button type="button" data-calc="4" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">4</button>
+          <button type="button" data-calc="5" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">5</button>
+          <button type="button" data-calc="6" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">6</button>
+          <button type="button" data-calc="-" class="calc-btn py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900">−</button>
+
+          <button type="button" data-calc="1" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">1</button>
+          <button type="button" data-calc="2" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">2</button>
+          <button type="button" data-calc="3" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">3</button>
+          <button type="button" data-calc="+" class="calc-btn py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900">+</button>
+
+          <button type="button" data-calc="0" class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">0</button>
+          <button type="button" data-calc="." class="calc-btn py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E7E3DC] hover:bg-slate-100 text-slate-900">.</button>
+          <button type="button" data-calc="^" class="calc-btn py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">xʸ</button>
+          <button type="button" data-calc="=" class="calc-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white">=</button>
+        </div>
+
+        <!-- Quick Multipliers for INR -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+          <button type="button" data-calc="*100000" class="calc-btn py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200">× 1 Lakh</button>
+          <button type="button" data-calc="*10000000" class="calc-btn py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200">× 1 Crore</button>
+          <button type="button" data-calc="/100" class="calc-btn py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200">% (÷100)</button>
+        </div>
+
+        <!-- History Tape -->
+        <div class="border-t border-[#EFECE6] pt-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">History Tape</span>
+            <button id="btn-clear-tape" type="button" class="text-[11px] text-slate-400 hover:text-slate-700">Clear</button>
+          </div>
+          <div id="calc-history" class="space-y-1 max-h-28 overflow-y-auto text-xs tabular-nums text-slate-600">
+            <div class="text-slate-400 italic text-[11px]">No calculations yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Formula Audit -->
+      <div id="calc-panel-audit" class="hidden p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="flex items-center gap-2">
+          <select id="audit-module-select" class="px-2.5 py-1.5 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] font-semibold text-xs text-slate-800">
+            <option value="fire">FIRE Schedule</option>
+            <option value="ice">ICE Schedule</option>
+          </select>
+          <select id="audit-row-select" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#DCD7CE] bg-[#FAF8F5] font-semibold text-xs text-slate-800"></select>
+        </div>
+        <div id="audit-content" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE ====================
+    const state = {
+      activeTab: 'fire',
+      compactINR: true,
+      fire: {
+        currentAge: 55,
+        retirementAge: 65,
+        planUntilAge: 85,
+        monthlyExpenses: 150000,
+        inflationRate: 8.0,
+        withdrawalRate: 4.0,
+        expectedReturn: 7.5,
+        amountInvested: 50000000,
+        formulaMode: 'excel' // 'excel' matches FIRE.xlsx exactly; 'net' is standard net drawdown
+      },
+      ice: {
+        periodYears: 25,
+        currentMonthlySpend: 150000,
+        medicalSharePct: 15,
+        cpiRate: 6.09,
+        medicalInflation: 13.0,
+        interestRate: 7.5,
+        taxRate: 30,
+        capAppreciationRate: 4.0,
+        ltcgTaxRate: 12.5,
+        capitalGoal: 'principal', // 'principal' | 'real' | 'deplete'
+        timing: 'end' // 'end' or 'start'
+      },
+      scenarios: [
+        {
+          id: 'base-excel',
+          name: 'Base Plan (FIRE.xlsx)',
+          locked: true,
+          params: {
+            currentAge: 55, retirementAge: 65, planUntilAge: 85,
+            monthlyExpenses: 150000, inflationRate: 8.0, withdrawalRate: 4.0,
+            expectedReturn: 7.5, amountInvested: 50000000, formulaMode: 'excel'
+          }
+        },
+        {
+          id: 'high-inflation',
+          name: 'High Inflation Stress (10%)',
+          locked: false,
+          params: {
+            currentAge: 55, retirementAge: 65, planUntilAge: 85,
+            monthlyExpenses: 150000, inflationRate: 10.0, withdrawalRate: 4.0,
+            expectedReturn: 7.5, amountInvested: 50000000, formulaMode: 'excel'
+          }
+        },
+        {
+          id: 'equity-growth',
+          name: 'Equity Tilt (10% Return)',
+          locked: false,
+          params: {
+            currentAge: 55, retirementAge: 65, planUntilAge: 85,
+            monthlyExpenses: 150000, inflationRate: 8.0, withdrawalRate: 4.0,
+            expectedReturn: 10.0, amountInvested: 50000000, formulaMode: 'excel'
+          }
+        }
+      ],
+      calc: {
+        expression: '',
+        lastResult: 0,
+        memory: 0,
+        history: [],
+        activePanel: 'keypad',
+        auditModule: 'fire',
+        auditIndex: 0
+      }
+    };
+
+    // Load saved scenarios if available
+    try {
+      const saved = localStorage.getItem('fire_ice_scenarios_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) state.scenarios = parsed;
+      }
+    } catch (e) {}
+
+    function persistScenarios() {
+      try {
+        localStorage.setItem('fire_ice_scenarios_v1', JSON.stringify(state.scenarios));
+      } catch (e) {}
+    }
+
+    // ==================== FORMATTING HELPERS (INR) ====================
+    const inrExactFmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+    const inrDecFmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+
+    function formatINR(val, forceExact = false) {
+      if (!isFinite(val)) return '₹0';
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      if (forceExact || !state.compactINR) {
+        return `${sign}₹${inrExactFmt.format(Math.round(abs))}`;
+      }
+      if (abs >= 1e7) {
+        return `${sign}₹${(abs / 1e7).toFixed(2)} Cr`;
+      }
+      if (abs >= 1e5) {
+        return `${sign}₹${(abs / 1e5).toFixed(2)} L`;
+      }
+      return `${sign}₹${inrExactFmt.format(Math.round(abs))}`;
+    }
+
+    function formatCompactShort(val) {
+      if (!isFinite(val)) return '₹0';
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(2)} Cr`;
+      if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(2)} L`;
+      return `${sign}₹${inrExactFmt.format(Math.round(abs))}`;
+    }
+
+    function showToast(msg, tone = 'dark') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = tone === 'orange' ? 'bg-orange-600' : tone === 'sky' ? 'bg-sky-600' : 'bg-slate-900';
+      el.className = `${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    // ==================== CORE MATH: FIRE ENGINE ====================
+    // Matches FIRE.xlsx cell-for-cell when formulaMode === 'excel'
+    function computeFIRE(p) {
+      const currentAge = Math.max(1, Math.round(Number(p.currentAge) || 55));
+      const planUntilAge = Math.max(currentAge + 1, Math.round(Number(p.planUntilAge) || 85));
+      const retirementAge = Math.min(planUntilAge, Math.max(currentAge, Math.round(Number(p.retirementAge) || 65)));
+      const monthlyExpenses = Math.max(0, Number(p.monthlyExpenses) || 0);
+      const inf = (Number(p.inflationRate) || 0) / 100;
+      const wdr = (Number(p.withdrawalRate) || 0) / 100;
+      const ret = (Number(p.expectedReturn) || 0) / 100;
+      const invested = Math.max(0, Number(p.amountInvested) || 0);
+      const mode = p.formulaMode || 'excel';
+
+      const rows = [];
+      let prevExpense = 0;
+      let prevCorpus = 0;
+      let prevWithdrawal = 0;
+      let crossoverAge = null;
+
+      const totalYears = planUntilAge - currentAge;
+      for (let t = 1; t <= totalYears; t++) {
+        const age = currentAge + t;
+        let annualExpense, corpus, withdrawal;
+
+        if (t === 1) {
+          // C6: =(B5+(B5*B6))*12
+          annualExpense = (monthlyExpenses + monthlyExpenses * inf) * 12;
+          // C8: =B9+(B9*B8)
+          corpus = invested + invested * ret;
+        } else {
+          // D6: =C6+(C6*B6)
+          annualExpense = prevExpense + prevExpense * inf;
+          if (mode === 'excel') {
+            // D8: =C8+((C8-C7)*B8)
+            corpus = prevCorpus + (prevCorpus - prevWithdrawal) * ret;
+          } else {
+            // Standard net drawdown: (C8 - C7) * (1 + B8)
+            corpus = Math.max(0, (prevCorpus - prevWithdrawal) * (1 + ret));
+          }
+        }
+
+        // C7: =C8*B7
+        withdrawal = corpus * wdr;
+        const surplus = withdrawal - annualExpense;
+        const coverage = annualExpense > 0 ? (withdrawal / annualExpense) * 100 : 100;
+
+        if (crossoverAge === null && annualExpense > withdrawal) {
+          crossoverAge = age;
+        }
+
+        rows.push({
+          yearIndex: t,
+          age,
+          prevCorpus: t === 1 ? invested : prevCorpus,
+          prevWithdrawal: t === 1 ? 0 : prevWithdrawal,
+          prevExpense: t === 1 ? monthlyExpenses * 12 : prevExpense,
+          corpus,
+          withdrawal,
+          annualExpense,
+          surplus,
+          coverage
+        });
+
+        prevExpense = annualExpense;
+        prevCorpus = corpus;
+        prevWithdrawal = withdrawal;
+      }
+
+      const retireRow = rows.find(r => r.age === retirementAge) || rows[0];
+      const finalRow = rows[rows.length - 1];
+
+      return {
+        params: { currentAge, retirementAge, planUntilAge, monthlyExpenses, inf, wdr, ret, invested, mode },
+        rows,
+        retireRow,
+        finalRow,
+        crossoverAge
+      };
+    }
+
+    // ==================== CORE MATH: ICE ENGINE ====================
+    function computeICE(p) {
+      const N = Math.max(1, Math.min(60, Math.round(Number(p.periodYears) || 25)));
+      const monthlySpend = Math.max(0, Number(p.currentMonthlySpend) || 0);
+      const medShare = Math.min(1, Math.max(0, (Number(p.medicalSharePct) || 0) / 100));
+      const cpi = Math.max(0, (Number(p.cpiRate) || 0) / 100);
+      const medInf = Math.max(0, (Number(p.medicalInflation) || 0) / 100);
+      const grossRate = Math.max(0, (Number(p.interestRate) || 0) / 100);
+      const taxRate = Math.min(0.99, Math.max(0, (Number(p.taxRate) || 0) / 100));
+      const capAppRate = Math.max(0, (Number(p.capAppreciationRate) || 0) / 100);
+      const ltcgRate = Math.min(0.99, Math.max(0, (Number(p.ltcgTaxRate) || 0) / 100));
+      const timing = p.timing === 'start' ? 'start' : 'end';
+      const requestedGoal = ['principal', 'real', 'deplete'].includes(p.capitalGoal) ? p.capitalGoal : 'principal';
+
+      const netIntRate = grossRate * (1 - taxRate);
+      const netAppRate = capAppRate * (1 - ltcgRate);
+      const totalNetGrowth = netIntRate + netAppRate;
+      const totalGrossGrowth = grossRate + capAppRate;
+
+      const baseAnnualGen = monthlySpend * 12 * (1 - medShare);
+      const baseAnnualMed = monthlySpend * 12 * medShare;
+
+      // Determine effective goal feasibility & suggested appreciation if growth <= target
+      let effectiveGoal = requestedGoal;
+      let advisorMsg = null;
+      let suggestedAppPct = null;
+
+      if (requestedGoal === 'real' && totalNetGrowth <= cpi + 0.0005) {
+        const neededNetApp = Math.max(0, (cpi + 0.015) - netIntRate);
+        suggestedAppPct = Number(((neededNetApp / Math.max(0.01, 1 - ltcgRate)) * 100).toFixed(1));
+        advisorMsg = `To preserve inflation-adjusted real capital, Total Post-Tax Growth (${(totalNetGrowth*100).toFixed(2)}%) must exceed CPI (${(cpi*100).toFixed(2)}%). Try at least ${suggestedAppPct}% Capital Appreciation.`;
+        effectiveGoal = totalNetGrowth > 0.0005 ? 'principal' : 'deplete';
+      } else if (requestedGoal === 'principal' && totalNetGrowth <= 0.0005) {
+        suggestedAppPct = 4.0;
+        advisorMsg = `Preserving principal requires a positive net growth rate. Add Capital Appreciation (e.g., 4.0%) or Interest Rate.`;
+        effectiveGoal = 'deplete';
+      }
+
+      function calcRequiredCapital(rGrowth, iCpi, iMed, goalMode) {
+        let pvSpend = 0;
+        for (let t = 1; t <= N; t++) {
+          const eGen = baseAnnualGen * Math.pow(1 + iCpi, t);
+          const eMed = baseAnnualMed * Math.pow(1 + iMed, t);
+          const totalE = eGen + eMed;
+          const exp = timing === 'start' ? t - 1 : t;
+          pvSpend += totalE / Math.pow(1 + rGrowth, exp);
+        }
+        if (goalMode === 'principal' && rGrowth > 0.0005) {
+          const denom = 1 - Math.pow(1 + rGrowth, -N);
+          return denom > 0 ? pvSpend / denom : pvSpend;
+        }
+        if (goalMode === 'real' && rGrowth > iCpi + 0.0005) {
+          const denom = 1 - Math.pow((1 + iCpi) / (1 + rGrowth), N);
+          return denom > 0 ? pvSpend / denom : pvSpend;
+        }
+        return pvSpend;
+      }
+
+      const requiredCapital = calcRequiredCapital(totalNetGrowth, cpi, medInf, effectiveGoal);
+      const capitalNoTax = calcRequiredCapital(totalGrossGrowth, cpi, medInf, effectiveGoal);
+      const capitalNoMedPremium = calcRequiredCapital(totalNetGrowth, cpi, cpi, effectiveGoal);
+
+      const taxDrag = Math.max(0, requiredCapital - capitalNoTax);
+      const medDrag = Math.max(0, requiredCapital - capitalNoMedPremium);
+
+      // Build year-by-year schedule for Years 1..N
+      const rows = [];
+      let balance = requiredCapital;
+      let totalSpend = 0;
+      let totalTaxPaid = 0;
+      let totalGrossInterest = 0;
+
+      for (let t = 1; t <= N; t++) {
+        const opening = balance;
+        const genSpend = baseAnnualGen * Math.pow(1 + cpi, t);
+        const medSpend = baseAnnualMed * Math.pow(1 + medInf, t);
+        const spend = genSpend + medSpend;
+
+        const baseForGrowth = timing === 'start' ? Math.max(0, opening - spend) : opening;
+        const grossInt = baseForGrowth * grossRate;
+        const incTaxPaid = grossInt * taxRate;
+        const netInt = grossInt - incTaxPaid;
+
+        const grossApp = baseForGrowth * capAppRate;
+        const ltcgPaid = grossApp * ltcgRate;
+        const netApp = grossApp - ltcgPaid;
+
+        const taxPaid = incTaxPaid + ltcgPaid;
+        let closing = timing === 'start'
+          ? baseForGrowth + netInt + netApp
+          : opening + netInt + netApp - spend;
+        if (Math.abs(closing) < 1) closing = 0;
+
+        totalSpend += spend;
+        totalTaxPaid += taxPaid;
+        totalGrossInterest += grossInt;
+
+        rows.push({
+          year: t,
+          opening,
+          grossInt,
+          incTaxPaid,
+          netInt,
+          grossApp,
+          ltcgPaid,
+          netApp,
+          taxPaid,
+          genSpend,
+          medSpend,
+          spend,
+          closing: Math.max(0, closing),
+          discountFactor: Math.pow(1 + totalNetGrowth, timing === 'start' ? t - 1 : t),
+          pvContribution: spend / Math.pow(1 + totalNetGrowth, timing === 'start' ? t - 1 : t)
+        });
+
+        balance = Math.max(0, closing);
+      }
+
+      // Post-Year-N continuation simulation (up to +50 extra years)
+      const continuationRows = [];
+      let contBal = balance;
+      let extraYears = 0;
+      let perpetual = false;
+      if (contBal > 1) {
+        for (let k = 1; k <= 50; k++) {
+          const t = N + k;
+          const genSpend = baseAnnualGen * Math.pow(1 + cpi, t);
+          const medSpend = baseAnnualMed * Math.pow(1 + medInf, t);
+          const spend = genSpend + medSpend;
+          const base = timing === 'start' ? contBal - spend : contBal;
+          const nextBal = timing === 'start'
+            ? base * (1 + totalNetGrowth)
+            : contBal * (1 + totalNetGrowth) - spend;
+          if (nextBal > 0) {
+            extraYears = k;
+            contBal = nextBal;
+            if (k <= 10) continuationRows.push({ year: t, closing: nextBal });
+          } else {
+            if (k <= 10) continuationRows.push({ year: t, closing: 0 });
+            break;
+          }
+        }
+        if (extraYears >= 50) perpetual = true;
+      }
+
+      return {
+        params: {
+          N, monthlySpend, medShare, cpi, medInf, grossRate, taxRate,
+          capAppRate, ltcgRate, netIntRate, netAppRate, totalNetGrowth,
+          timing, requestedGoal, effectiveGoal, baseAnnualGen, baseAnnualMed
+        },
+        requiredCapital,
+        closingAtN: balance,
+        extraYears,
+        perpetual,
+        advisorMsg,
+        suggestedAppPct,
+        taxDrag,
+        medDrag,
+        totalSpend,
+        totalTaxPaid,
+        totalGrossInterest,
+        rows,
+        continuationRows
+      };
+    }
+
+    // ==================== CHARTS ====================
+    let chartFireCashflow = null;
+    let chartFireCorpus = null;
+    let chartCompareCorpus = null;
+    let chartCompareSurplus = null;
+    let chartIceDepletion = null;
+    let chartIceSpend = null;
+
+    const chartFont = { family: 'Inter, system-ui, sans-serif', size: 11 };
+
+    function renderFireCharts(result) {
+      const labels = result.rows.map(r => `Age ${r.age}`);
+      const withdrawals = result.rows.map(r => r.withdrawal);
+      const expenses = result.rows.map(r => r.annualExpense);
+      const corpora = result.rows.map(r => r.corpus);
+
+      // 1. Cashflow Chart
+      const ctx1 = document.getElementById('chart-fire-cashflow').getContext('2d');
+      if (chartFireCashflow) chartFireCashflow.destroy();
+      chartFireCashflow = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Annual Withdrawal',
+              data: withdrawals,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 2,
+              fill: true
+            },
+            {
+              label: 'Inflation-Adjusted Expense',
+              data: expenses,
+              borderColor: '#E11D48',
+              backgroundColor: 'rgba(225, 29, 72, 0.06)',
+              borderWidth: 2.5,
+              borderDash: [5, 4],
+              tension: 0.25,
+              pointRadius: 2,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: chartFont, usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: chartFont, maxTicksLimit: 10 } },
+            y: {
+              grid: { color: '#F1EFEA' },
+              ticks: { font: chartFont, callback: v => formatCompactShort(v) }
+            }
+          }
+        }
+      });
+
+      // 2. Corpus Chart
+      const ctx2 = document.getElementById('chart-fire-corpus').getContext('2d');
+      if (chartFireCorpus) chartFireCorpus.destroy();
+      const retireIdx = result.rows.findIndex(r => r.age === result.params.retirementAge);
+      const pointRadii = result.rows.map((_, i) => (i === retireIdx ? 6 : 2));
+      const pointColors = result.rows.map((_, i) => (i === retireIdx ? '#0F172A' : '#EA580C'));
+
+      chartFireCorpus = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Portfolio Corpus',
+            data: corpora,
+            borderColor: '#EA580C',
+            backgroundColor: 'rgba(234, 88, 12, 0.12)',
+            borderWidth: 2.5,
+            tension: 0.25,
+            fill: true,
+            pointRadius: pointRadii,
+            pointBackgroundColor: pointColors
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const tag = ctx.dataIndex === retireIdx ? ' (Retirement Age)' : '';
+                  return `Corpus: ${formatINR(ctx.parsed.y)}${tag}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: chartFont, maxTicksLimit: 10 } },
+            y: {
+              grid: { color: '#F1EFEA' },
+              ticks: { font: chartFont, callback: v => formatCompactShort(v) }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCompareView() {
+      document.getElementById('scenario-count-badge').textContent = state.scenarios.length;
+      const palette = ['#EA580C', '#0284C7', '#059669', '#7C3AED', '#E11D48', '#D97706'];
+
+      // Compute all scenarios
+      const computed = state.scenarios.map((s, idx) => ({
+        scenario: s,
+        color: palette[idx % palette.length],
+        result: computeFIRE(s.params)
+      }));
+
+      // Unified age axis
+      const allAgesSet = new Set();
+      computed.forEach(c => c.result.rows.forEach(r => allAgesSet.add(r.age)));
+      const allAges = Array.from(allAgesSet).sort((a, b) => a - b);
+      const labels = allAges.map(a => `Age ${a}`);
+
+      const corpusDatasets = computed.map(c => {
+        const map = new Map(c.result.rows.map(r => [r.age, r.corpus]));
+        return {
+          label: c.scenario.name,
+          data: allAges.map(a => (map.has(a) ? map.get(a) : null)),
+          borderColor: c.color,
+          backgroundColor: c.color,
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 1.5,
+          spanGaps: false
+        };
+      });
+
+      const surplusDatasets = computed.map(c => {
+        const map = new Map(c.result.rows.map(r => [r.age, r.surplus]));
+        return {
+          label: c.scenario.name,
+          data: allAges.map(a => (map.has(a) ? map.get(a) : null)),
+          borderColor: c.color,
+          backgroundColor: c.color,
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 1.5,
+          spanGaps: false
+        };
+      });
+
+      const ctxC = document.getElementById('chart-compare-corpus').getContext('2d');
+      if (chartCompareCorpus) chartCompareCorpus.destroy();
+      chartCompareCorpus = new Chart(ctxC, {
+        type: 'line',
+        data: { labels, datasets: corpusDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: chartFont, usePointStyle: true, boxWidth: 8 } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: chartFont, maxTicksLimit: 10 } },
+            y: { grid: { color: '#F1EFEA' }, ticks: { font: chartFont, callback: v => formatCompactShort(v) } }
+          }
+        }
+      });
+
+      const ctxS = document.getElementById('chart-compare-surplus').getContext('2d');
+      if (chartCompareSurplus) chartCompareSurplus.destroy();
+      chartCompareSurplus = new Chart(ctxS, {
+        type: 'line',
+        data: { labels, datasets: surplusDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: chartFont, usePointStyle: true, boxWidth: 8 } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: chartFont, maxTicksLimit: 10 } },
+            y: { grid: { color: '#F1EFEA' }, ticks: { font: chartFont, callback: v => formatCompactShort(v) } }
+          }
+        }
+      });
+
+      // Render Comparison Table
+      const tbody = document.getElementById('compare-table-body');
+      tbody.innerHTML = computed.map(c => {
+        const s = c.scenario;
+        const r = c.result;
+        const p = s.params;
+        const crossoverText = r.crossoverAge ? `Age ${r.crossoverAge}` : 'Never (Surplus)';
+        const crossoverClass = r.crossoverAge ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-semibold';
+        return `
+          <tr class="hover:bg-[#FAF8F5]">
+            <td class="py-3 px-4 font-semibold text-slate-900">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span>
+                <span>${escapeHtml(s.name)}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-right">${formatINR(p.amountInvested)}</td>
+            <td class="py-3 px-4 text-right text-slate-600">${p.inflationRate}% / ${p.expectedReturn}% / ${p.withdrawalRate}%</td>
+            <td class="py-3 px-4 text-right font-medium">${formatINR(r.retireRow.corpus)}</td>
+            <td class="py-3 px-4 text-right font-bold text-slate-900">${formatINR(r.finalRow.corpus)}</td>
+            <td class="py-3 px-4 text-right ${crossoverClass}">${crossoverText}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-load-scenario="${s.id}" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-50 hover:bg-orange-100 text-orange-700 transition-colors">Load</button>
+                ${s.locked ? '' : `<button type="button" data-del-scenario="${s.id}" class="px-2 py-1 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors">Delete</button>`}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderIceCharts(result) {
+      const labels = result.rows.map(r => `Yr ${r.year}`);
+
+      // 1. Capital Trajectory + Post-Period Continuation Curve
+      const ctx1 = document.getElementById('chart-ice-depletion').getContext('2d');
+      if (chartIceDepletion) chartIceDepletion.destroy();
+
+      const contLabels = result.continuationRows.map(r => `Yr ${r.year}`);
+      const allLabels = ['Start', ...labels, ...contLabels];
+      const primaryData = [
+        result.requiredCapital,
+        ...result.rows.map(r => r.closing),
+        ...contLabels.map(() => null)
+      ];
+      const contData = [
+        ...Array(result.rows.length).fill(null),
+        result.closingAtN,
+        ...result.continuationRows.map(r => r.closing)
+      ];
+
+      const datasets = [{
+        label: `Chosen Period (Yr 1–${result.params.N})`,
+        data: primaryData,
+        borderColor: '#0284C7',
+        backgroundColor: 'rgba(2, 132, 199, 0.12)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.25,
+        pointRadius: 2
+      }];
+
+      if (result.continuationRows.length > 0) {
+        datasets.push({
+          label: `Post-Yr ${result.params.N} Continuation`,
+          data: contData,
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.08)',
+          borderWidth: 2.5,
+          borderDash: [5, 4],
+          fill: true,
+          tension: 0.25,
+          pointRadius: 2
+        });
+      }
+
+      chartIceDepletion = new Chart(ctx1, {
+        type: 'line',
+        data: { labels: allLabels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: chartFont, usePointStyle: true, boxWidth: 8 } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: chartFont, maxTicksLimit: 9 } },
+            y: { grid: { color: '#F1EFEA' }, ticks: { font: chartFont, callback: v => formatCompactShort(v) } }
+          }
+        }
+      });
+
+      // 2. Stacked General vs Medical Spend
+      const ctx2 = document.getElementById('chart-ice-spend').getContext('2d');
+      if (chartIceSpend) chartIceSpend.destroy();
+      chartIceSpend = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'General Spend (CPI)',
+              data: result.rows.map(r => r.genSpend),
+              backgroundColor: '#0284C7',
+              borderRadius: 3
+            },
+            {
+              label: 'Medical Spend',
+              data: result.rows.map(r => r.medSpend),
+              backgroundColor: '#F43F5E',
+              borderRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: chartFont, usePointStyle: true, boxWidth: 8 } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: chartFont, maxTicksLimit: 9 } },
+            y: { stacked: true, grid: { color: '#F1EFEA' }, ticks: { font: chartFont, callback: v => formatCompactShort(v) } }
+          }
+        }
+      });
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    let lastFireResult = null;
+    let lastIceResult = null;
+
+    function renderFire() {
+      const res = computeFIRE(state.fire);
+      lastFireResult = res;
+
+      // Update word helpers
+      document.getElementById('fire-corpus-words').textContent = formatCompactShort(state.fire.amountInvested);
+      document.getElementById('fire-expense-words').textContent = `${formatCompactShort(state.fire.monthlyExpenses)}/mo`;
+
+      // Update KPIs
+      document.getElementById('kpi-final-age').textContent = res.finalRow.age;
+      document.getElementById('kpi-final-corpus').textContent = formatINR(res.finalRow.corpus);
+      const mult = res.params.invested > 0 ? (res.finalRow.corpus / res.params.invested).toFixed(2) : '0.00';
+      document.getElementById('kpi-final-corpus-sub').textContent = `${mult}× initial capital`;
+
+      document.getElementById('kpi-retire-age').textContent = res.retireRow.age;
+      document.getElementById('kpi-retire-corpus').textContent = formatINR(res.retireRow.corpus);
+      const retCov = res.retireRow.coverage.toFixed(0);
+      const retSubEl = document.getElementById('kpi-retire-sub');
+      retSubEl.textContent = `Withdrawal covers ${retCov}% of spend`;
+      retSubEl.className = `text-[11px] font-medium mt-1 tabular-nums ${res.retireRow.surplus >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+
+      const yr1 = res.rows[0];
+      document.getElementById('kpi-yr1-withdrawal').textContent = formatINR(yr1.withdrawal);
+      document.getElementById('kpi-yr1-expense').textContent = `vs ${formatINR(yr1.annualExpense)} expense`;
+
+      const crossEl = document.getElementById('kpi-crossover-age');
+      const crossSub = document.getElementById('kpi-crossover-sub');
+      const gapBadge = document.getElementById('fire-gap-badge');
+      if (res.crossoverAge) {
+        crossEl.textContent = `Age ${res.crossoverAge}`;
+        crossEl.className = 'text-xl font-bold text-rose-600 mt-1.5 tabular-nums';
+        crossSub.textContent = 'Expenses exceed withdrawal';
+        gapBadge.textContent = `Shortfall begins at Age ${res.crossoverAge}`;
+        gapBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-auto';
+      } else {
+        crossEl.textContent = 'None';
+        crossEl.className = 'text-xl font-bold text-emerald-700 mt-1.5 tabular-nums';
+        crossSub.textContent = 'Withdrawal stays ahead all years';
+        gapBadge.textContent = '100% Surplus Across Horizon';
+        gapBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto';
+      }
+
+      // Formula mode badge & buttons
+      const isExcel = state.fire.formulaMode === 'excel';
+      document.getElementById('formula-mode-badge').textContent = isExcel ? 'FIRE.xlsx Exact' : 'Net Drawdown';
+      document.getElementById('btn-mode-excel').className = isExcel
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#DCD7CE] text-slate-600 hover:bg-slate-50 transition-colors';
+      document.getElementById('btn-mode-net').className = !isExcel
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#DCD7CE] text-slate-600 hover:bg-slate-50 transition-colors';
+      document.getElementById('formula-mode-desc').innerHTML = isExcel
+        ? 'Matches <code class="text-slate-700 font-semibold">FIRE.xlsx</code> cell-for-cell: <code class="text-slate-700">C[t] = C[t-1] + (C[t-1] - W[t-1]) × r</code>.'
+        : 'Standard net-drawdown model: <code class="text-slate-700">C[t] = (C[t-1] - W[t-1]) × (1 + r)</code>.';
+
+      // Render Table
+      const tbody = document.getElementById('fire-table-body');
+      tbody.innerHTML = res.rows.map((r, idx) => {
+        const isRetire = r.age === res.params.retirementAge;
+        const isCross = r.age === res.crossoverAge;
+        const rowBg = isRetire ? 'bg-amber-50/70' : isCross ? 'bg-rose-50/60' : 'hover:bg-[#FAF8F5]';
+        const surpClass = r.surplus >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        const tag = isRetire
+          ? '<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-amber-200/80 text-amber-900 font-semibold">Retire</span>'
+          : isCross
+          ? '<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-rose-200/80 text-rose-900 font-semibold">Crossover</span>'
+          : '';
+        return `
+          <tr class="${rowBg}">
+            <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">Age ${r.age}${tag}</td>
+            <td class="py-2.5 px-4 text-right font-medium text-slate-800">${formatINR(r.corpus)}</td>
+            <td class="py-2.5 px-4 text-right text-emerald-700 font-medium">${formatINR(r.withdrawal)}</td>
+            <td class="py-2.5 px-4 text-right text-slate-700">${formatINR(r.annualExpense)}</td>
+            <td class="py-2.5 px-4 text-right font-semibold ${surpClass}">${r.surplus >= 0 ? '+' : ''}${formatINR(r.surplus)}</td>
+            <td class="py-2.5 px-4 text-right text-slate-600">${r.coverage.toFixed(1)}%</td>
+            <td class="py-2.5 px-4 text-center">
+              <button type="button" data-verify-fire="${idx}" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-orange-100 text-slate-700 hover:text-orange-800 transition-colors">Verify</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderFireCharts(res);
+    }
+
+    function renderIce() {
+      const res = computeICE(state.ice);
+      lastIceResult = res;
+
+      // Update input helper readouts
+      const annualSpend = state.ice.currentMonthlySpend * 12;
+      document.getElementById('ice-spend-annual').textContent = `${formatCompactShort(annualSpend)}/yr`;
+      document.getElementById('ice-med-share-label').textContent = `${state.ice.medicalSharePct}%`;
+      const genMo = state.ice.currentMonthlySpend * (1 - state.ice.medicalSharePct / 100);
+      const medMo = state.ice.currentMonthlySpend * (state.ice.medicalSharePct / 100);
+      document.getElementById('ice-gen-split').textContent = `${formatINR(genMo, true)}/mo`;
+      document.getElementById('ice-med-split').textContent = `${formatINR(medMo, true)}/mo`;
+      document.getElementById('ice-net-yield').textContent = `${(res.params.netIntRate * 100).toFixed(2)}% p.a.`;
+      document.getElementById('ice-total-growth').textContent = `${(res.params.totalNetGrowth * 100).toFixed(2)}% p.a.`;
+      document.getElementById('ice-goal-years').textContent = res.params.N;
+      document.getElementById('ice-chart-yr').textContent = res.params.N;
+      document.getElementById('ice-kpi-end-yr').textContent = res.params.N;
+
+      // Goal toggle highlight
+      const goalButtons = {
+        principal: document.getElementById('btn-goal-principal'),
+        real: document.getElementById('btn-goal-real'),
+        deplete: document.getElementById('btn-goal-deplete')
+      };
+      Object.entries(goalButtons).forEach(([k, btn]) => {
+        btn.className = k === state.ice.capitalGoal
+          ? 'px-1.5 py-1.5 rounded-md text-[11px] font-semibold bg-sky-600 text-white transition-colors'
+          : 'px-1.5 py-1.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors';
+      });
+
+      // Advisor banner
+      const advBanner = document.getElementById('ice-advisor-banner');
+      if (res.advisorMsg) {
+        advBanner.classList.remove('hidden');
+        document.getElementById('ice-advisor-text').textContent = res.advisorMsg;
+      } else {
+        advBanner.classList.add('hidden');
+      }
+
+      // Update Hero KPIs
+      document.getElementById('ice-kpi-capital').textContent = formatINR(res.requiredCapital);
+      const goalSummary = res.params.effectiveGoal === 'real'
+        ? `Preserves real purchasing power (${formatINR(res.closingAtN)} at Yr ${res.params.N})`
+        : res.params.effectiveGoal === 'principal'
+        ? `Preserves 100% principal (${formatINR(res.closingAtN)} at Yr ${res.params.N})`
+        : `Depletes to ₹0 in Year ${res.params.N}`;
+      document.getElementById('ice-kpi-exact').textContent = `Exact: ${formatINR(res.requiredCapital, true)} · ${goalSummary}`;
+
+      document.getElementById('ice-kpi-closing').textContent = formatINR(res.closingAtN);
+      const runwayEl = document.getElementById('ice-kpi-runway');
+      if (res.closingAtN <= 1) {
+        runwayEl.textContent = 'Depleted at Year ' + res.params.N;
+        runwayEl.className = 'text-[11px] text-slate-400 mt-0.5';
+      } else if (res.perpetual) {
+        runwayEl.textContent = 'Continues 50+ extra yrs (Perpetual)';
+        runwayEl.className = 'text-[11px] text-emerald-300 font-semibold mt-0.5';
+      } else {
+        runwayEl.textContent = `Continues +${res.extraYears} more yrs (to Yr ${res.params.N + res.extraYears})`;
+        runwayEl.className = 'text-[11px] text-sky-300 font-medium mt-0.5';
+      }
+
+      document.getElementById('ice-kpi-total-spend').textContent = formatINR(res.totalSpend);
+      document.getElementById('ice-kpi-tax-drag').textContent = `+${formatINR(res.taxDrag)}`;
+      document.getElementById('ice-kpi-med-drag').textContent = `+${formatINR(res.medDrag)}`;
+      document.getElementById('ice-table-years').textContent = res.params.N;
+
+      // Tax preset highlight
+      document.querySelectorAll('.tax-preset-btn').forEach(btn => {
+        const active = Number(btn.dataset.tax) === Number(state.ice.taxRate);
+        btn.className = active
+          ? 'tax-preset-btn py-1 rounded-md text-xs font-semibold border border-sky-600 bg-sky-600 text-white'
+          : 'tax-preset-btn py-1 rounded-md text-xs font-semibold border border-[#DCD7CE] bg-white text-slate-600 hover:bg-sky-50';
+      });
+
+      // Timing toggle highlight
+      const isEnd = state.ice.timing === 'end';
+      document.getElementById('btn-ice-end').className = isEnd
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600';
+      document.getElementById('btn-ice-start').className = !isEnd
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600';
+
+      // Render Table
+      const tbody = document.getElementById('ice-table-body');
+      tbody.innerHTML = res.rows.map((r, idx) => {
+        const isLast = r.year === res.params.N;
+        const rowCls = isLast && r.closing > 0 ? 'bg-emerald-50/70' : 'hover:bg-[#FAF8F5]';
+        const badge = isLast && r.closing > 0
+          ? '<span class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-emerald-200/80 text-emerald-900 font-semibold">Continues</span>'
+          : '';
+        return `
+        <tr class="${rowCls}">
+          <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">Year ${r.year}${badge}</td>
+          <td class="py-2.5 px-4 text-right text-slate-700">${formatINR(r.opening)}</td>
+          <td class="py-2.5 px-4 text-right text-sky-700">+${formatINR(r.netInt)}</td>
+          <td class="py-2.5 px-4 text-right text-emerald-700 font-medium">+${formatINR(r.netApp)}</td>
+          <td class="py-2.5 px-4 text-right text-slate-700">${formatINR(r.genSpend)}</td>
+          <td class="py-2.5 px-4 text-right text-rose-600 font-medium">${formatINR(r.medSpend)}</td>
+          <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatINR(r.closing)}</td>
+          <td class="py-2.5 px-4 text-center">
+            <button type="button" data-verify-ice="${idx}" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition-colors">Verify</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      renderIceCharts(res);
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('view-fire').classList.toggle('hidden', tab !== 'fire');
+      document.getElementById('view-compare').classList.toggle('hidden', tab !== 'compare');
+      document.getElementById('view-ice').classList.toggle('hidden', tab !== 'ice');
+
+      const tabMap = {
+        fire: { el: document.getElementById('tab-fire'), active: 'bg-white text-orange-700 shadow-sm' },
+        compare: { el: document.getElementById('tab-compare'), active: 'bg-white text-amber-800 shadow-sm' },
+        ice: { el: document.getElementById('tab-ice'), active: 'bg-white text-sky-700 shadow-sm' }
+      };
+      Object.entries(tabMap).forEach(([key, cfg]) => {
+        cfg.el.className = `nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+          key === tab ? cfg.active : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      if (tab === 'fire') renderFire();
+      if (tab === 'compare') renderCompareView();
+      if (tab === 'ice') renderIce();
+    }
+
+    // ==================== MINI CALCULATOR & FORMULA AUDIT ====================
+    function openCalcModal(panel = 'keypad', auditModule = null, auditIdx = 0) {
+      document.getElementById('calc-modal').classList.remove('hidden');
+      if (auditModule) {
+        state.calc.auditModule = auditModule;
+        state.calc.auditIndex = auditIdx;
+      }
+      switchCalcPanel(panel);
+    }
+
+    function closeCalcModal() {
+      document.getElementById('calc-modal').classList.add('hidden');
+    }
+
+    function switchCalcPanel(panel) {
+      state.calc.activePanel = panel;
+      const isKeypad = panel === 'keypad';
+      document.getElementById('calc-panel-keypad').classList.toggle('hidden', !isKeypad);
+      document.getElementById('calc-panel-audit').classList.toggle('hidden', isKeypad);
+      document.getElementById('calc-tab-keypad').className = isKeypad
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#DCD7CE] text-slate-900 shadow-sm'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+      document.getElementById('calc-tab-audit').className = !isKeypad
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#DCD7CE] text-slate-900 shadow-sm'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+      if (!isKeypad) renderAuditPanel();
+    }
+
+    function safeEvalMath(expr) {
+      const cleaned = expr.replace(/\^/g, '**').replace(/[^0-9+\-*/().eE\s]/g, '');
+      if (!cleaned.trim()) return 0;
+      const fn = new Function(`"use strict"; return (${cleaned});`);
+      const out = fn();
+      if (typeof out !== 'number' || !isFinite(out)) throw new Error('Invalid');
+      return out;
+    }
+
+    function updateCalcDisplay(valOverride = null) {
+      const exprEl = document.getElementById('calc-expr');
+      const dispEl = document.getElementById('calc-display');
+      const helperEl = document.getElementById('calc-inr-helper');
+      exprEl.textContent = state.calc.expression || '0';
+      const num = valOverride !== null ? valOverride : state.calc.lastResult;
+      dispEl.textContent = typeof num === 'number' && isFinite(num) ? inrDecFmt.format(num) : String(num);
+      helperEl.textContent = typeof num === 'number' && isFinite(num)
+        ? `${formatCompactShort(num)}  |  Exact: ${formatINR(num, true)}`
+        : '—';
+    }
+
+    function renderCalcHistory() {
+      const box = document.getElementById('calc-history');
+      if (state.calc.history.length === 0) {
+        box.innerHTML = '<div class="text-slate-400 italic text-[11px]">No calculations yet.</div>';
+        return;
+      }
+      box.innerHTML = state.calc.history.slice(0, 8).map((item, idx) => `
+        <button type="button" data-tape-idx="${idx}" class="w-full text-left px-2 py-1 rounded hover:bg-slate-100 flex justify-between gap-2">
+          <span class="truncate text-slate-500">${escapeHtml(item.expr)}</span>
+          <span class="font-semibold text-slate-900 shrink-0">${inrDecFmt.format(item.res)}</span>
+        </button>
+      `).join('');
+    }
+
+    function handleCalcKey(key) {
+      if (key === 'C') {
+        state.calc.expression = '';
+        state.calc.lastResult = 0;
+        updateCalcDisplay(0);
+        return;
+      }
+      if (key === 'BACK') {
+        state.calc.expression = state.calc.expression.slice(0, -1);
+        updateCalcDisplay(state.calc.lastResult);
+        return;
+      }
+      if (key === 'MC') {
+        state.calc.memory = 0;
+        showToast('Calculator memory cleared');
+        return;
+      }
+      if (key === 'MR') {
+        state.calc.expression += String(state.calc.memory);
+        updateCalcDisplay(state.calc.memory);
+        return;
+      }
+      if (key === 'M+') {
+        state.calc.memory += Number(state.calc.lastResult) || 0;
+        showToast(`Added to memory: ${formatCompactShort(state.calc.memory)}`);
+        return;
+      }
+      if (key === '=') {
+        try {
+          const res = safeEvalMath(state.calc.expression || String(state.calc.lastResult));
+          state.calc.history.unshift({ expr: state.calc.expression || String(res), res });
+          state.calc.lastResult = res;
+          state.calc.expression = String(Number(res.toFixed(4)));
+          updateCalcDisplay(res);
+          renderCalcHistory();
+        } catch (e) {
+          document.getElementById('calc-display').textContent = 'Error';
+        }
+        return;
+      }
+      state.calc.expression += key;
+      document.getElementById('calc-expr').textContent = state.calc.expression;
+    }
+
+    function sendToCalculator(val, exprStr = null) {
+      const rounded = Number(Number(val).toFixed(2));
+      state.calc.expression = exprStr || String(rounded);
+      state.calc.lastResult = rounded;
+      switchCalcPanel('keypad');
+      updateCalcDisplay(rounded);
+    }
+
+    function renderAuditPanel() {
+      const modSelect = document.getElementById('audit-module-select');
+      const rowSelect = document.getElementById('audit-row-select');
+      const content = document.getElementById('audit-content');
+
+      modSelect.value = state.calc.auditModule;
+
+      if (state.calc.auditModule === 'fire') {
+        if (!lastFireResult) lastFireResult = computeFIRE(state.fire);
+        const rows = lastFireResult.rows;
+        const p = lastFireResult.params;
+        const idx = Math.min(rows.length - 1, Math.max(0, state.calc.auditIndex));
+        state.calc.auditIndex = idx;
+
+        rowSelect.innerHTML = rows.map((r, i) => `<option value="${i}" ${i === idx ? 'selected' : ''}>Year ${r.yearIndex} — Age ${r.age}</option>`).join('');
+        const r = rows[idx];
+        const infPct = (p.inf * 100).toFixed(2);
+        const retPct = (p.ret * 100).toFixed(2);
+        const wdrPct = (p.wdr * 100).toFixed(2);
+
+        const corpusFormula = r.yearIndex === 1
+          ? `${inrExactFmt.format(Math.round(p.invested))} + (${inrExactFmt.format(Math.round(p.invested))} × ${retPct}%)`
+          : p.mode === 'excel'
+          ? `${inrExactFmt.format(Math.round(r.prevCorpus))} + ((${inrExactFmt.format(Math.round(r.prevCorpus))} − ${inrExactFmt.format(Math.round(r.prevWithdrawal))}) × ${retPct}%)`
+          : `(${inrExactFmt.format(Math.round(r.prevCorpus))} − ${inrExactFmt.format(Math.round(r.prevWithdrawal))}) × (1 + ${retPct}%)`;
+
+        const corpusExpr = r.yearIndex === 1
+          ? `${p.invested}+(${p.invested}*${p.ret})`
+          : p.mode === 'excel'
+          ? `${r.prevCorpus.toFixed(2)}+((${r.prevCorpus.toFixed(2)}-${r.prevWithdrawal.toFixed(2)})*${p.ret})`
+          : `(${r.prevCorpus.toFixed(2)}-${r.prevWithdrawal.toFixed(2)})*(1+${p.ret})`;
+
+        const expFormula = r.yearIndex === 1
+          ? `(${inrExactFmt.format(p.monthlyExpenses)} + ${inrExactFmt.format(p.monthlyExpenses)} × ${infPct}%) × 12`
+          : `${inrExactFmt.format(Math.round(r.prevExpense))} × (1 + ${infPct}%)`;
+
+        const expExpr = r.yearIndex === 1
+          ? `(${p.monthlyExpenses}+(${p.monthlyExpenses}*${p.inf}))*12`
+          : `${r.prevExpense.toFixed(2)}*(1+${p.inf})`;
+
+        content.innerHTML = `
+          <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-orange-900">1. Portfolio Corpus (Age ${r.age})</span>
+              <button type="button" data-send-expr="${corpusExpr}" data-send-val="${r.corpus}" class="text-[11px] font-semibold text-orange-700 hover:underline">Test in Calc →</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-700 break-words">${corpusFormula}</div>
+            <div class="font-bold text-sm text-slate-900 tabular-nums">= ${formatINR(r.corpus, true)} (${formatCompactShort(r.corpus)})</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-emerald-900">2. Annual Withdrawal (${wdrPct}%)</span>
+              <button type="button" data-send-expr="${r.corpus.toFixed(2)}*${p.wdr}" data-send-val="${r.withdrawal}" class="text-[11px] font-semibold text-emerald-700 hover:underline">Test in Calc →</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-700">${inrExactFmt.format(Math.round(r.corpus))} × ${wdrPct}%</div>
+            <div class="font-bold text-sm text-slate-900 tabular-nums">= ${formatINR(r.withdrawal, true)} (${formatCompactShort(r.withdrawal)})</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-rose-900">3. Inflation-Adjusted Expense (${infPct}%)</span>
+              <button type="button" data-send-expr="${expExpr}" data-send-val="${r.annualExpense}" class="text-[11px] font-semibold text-rose-700 hover:underline">Test in Calc →</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-700 break-words">${expFormula}</div>
+            <div class="font-bold text-sm text-slate-900 tabular-nums">= ${formatINR(r.annualExpense, true)} (${formatCompactShort(r.annualExpense)})</div>
+          </div>
+        `;
+      } else {
+        if (!lastIceResult) lastIceResult = computeICE(state.ice);
+        const rows = lastIceResult.rows;
+        const p = lastIceResult.params;
+        const idx = Math.min(rows.length - 1, Math.max(0, state.calc.auditIndex));
+        state.calc.auditIndex = idx;
+
+        rowSelect.innerHTML = rows.map((r, i) => `<option value="${i}" ${i === idx ? 'selected' : ''}>Year ${r.year} of ${p.N}</option>`).join('');
+        const r = rows[idx];
+
+        content.innerHTML = `
+          <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sky-900">1. Total Net Growth (Year ${r.year})</span>
+              <button type="button" data-send-expr="${r.netInt.toFixed(2)}+${r.netApp.toFixed(2)}" data-send-val="${r.netInt + r.netApp}" class="text-[11px] font-semibold text-sky-700 hover:underline">Test in Calc →</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-700">Net Int (${(p.netIntRate*100).toFixed(2)}%): ${formatINR(r.netInt, true)} + Net App (${(p.netAppRate*100).toFixed(2)}%): ${formatINR(r.netApp, true)}</div>
+            <div class="font-bold text-sm text-slate-900 tabular-nums">Total Growth = ${formatINR(r.netInt + r.netApp, true)}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-rose-900">2. Dual-Inflation Spend (Year ${r.year})</span>
+              <button type="button" data-send-expr="${r.genSpend.toFixed(2)}+${r.medSpend.toFixed(2)}" data-send-val="${r.spend}" class="text-[11px] font-semibold text-rose-700 hover:underline">Test in Calc →</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-700">CPI (${(p.cpi*100).toFixed(2)}%): ${formatINR(r.genSpend, true)} + Med (${(p.medInf*100).toFixed(1)}%): ${formatINR(r.medSpend, true)}</div>
+            <div class="font-bold text-sm text-slate-900 tabular-nums">Total Spend = ${formatINR(r.spend, true)}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-emerald-900">3. Closing Capital (Year ${r.year})</span>
+              <button type="button" data-send-expr="${r.opening.toFixed(2)}+${(r.netInt+r.netApp).toFixed(2)}-${r.spend.toFixed(2)}" data-send-val="${r.closing}" class="text-[11px] font-semibold text-emerald-700 hover:underline">Test in Calc →</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-700">Total Post-Tax Growth Rate: ${(p.totalNetGrowth*100).toFixed(2)}% p.a.</div>
+            <div class="font-bold text-sm text-slate-900 tabular-nums">Closing = ${formatINR(r.closing, true)}</div>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function downloadCSV(filename, headers, rows) {
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    // ==================== SYNC INPUTS ====================
+    function syncFireInputsFromState() {
+      const f = state.fire;
+      document.getElementById('fire-current-age').value = f.currentAge;
+      document.getElementById('fire-retire-age').value = f.retirementAge;
+      document.getElementById('fire-plan-age').value = f.planUntilAge;
+      document.getElementById('fire-corpus').value = f.amountInvested;
+      document.getElementById('fire-corpus-slider').value = Math.min(200000000, f.amountInvested);
+      document.getElementById('fire-expense').value = f.monthlyExpenses;
+      document.getElementById('fire-expense-slider').value = Math.min(1000000, f.monthlyExpenses);
+      document.getElementById('fire-inflation').value = f.inflationRate;
+      document.getElementById('fire-inflation-slider').value = Math.min(15, f.inflationRate);
+      document.getElementById('fire-return').value = f.expectedReturn;
+      document.getElementById('fire-return-slider').value = Math.min(18, f.expectedReturn);
+      document.getElementById('fire-withdrawal').value = f.withdrawalRate;
+      document.getElementById('fire-withdrawal-slider').value = Math.min(10, f.withdrawalRate);
+    }
+
+    function syncIceInputsFromState() {
+      const i = state.ice;
+      document.getElementById('ice-period').value = i.periodYears;
+      document.getElementById('ice-period-slider').value = Math.min(50, i.periodYears);
+      document.getElementById('ice-spend').value = i.currentMonthlySpend;
+      document.getElementById('ice-spend-slider').value = Math.min(1000000, i.currentMonthlySpend);
+      document.getElementById('ice-med-share').value = i.medicalSharePct;
+      document.getElementById('ice-cpi').value = i.cpiRate;
+      document.getElementById('ice-med-inf').value = i.medicalInflation;
+      document.getElementById('ice-rate').value = i.interestRate;
+      document.getElementById('ice-rate-slider').value = Math.min(16, i.interestRate);
+      document.getElementById('ice-tax').value = i.taxRate;
+      document.getElementById('ice-cap-app').value = i.capAppreciationRate;
+      document.getElementById('ice-cap-app-slider').value = Math.min(15, i.capAppreciationRate);
+      document.getElementById('ice-ltcg').value = i.ltcgTaxRate;
+    }
+
+    // ==================== EVENT WIRING ====================
+    function bindLinkedPair(numId, sliderId, onChange) {
+      const numEl = document.getElementById(numId);
+      const sliderEl = document.getElementById(sliderId);
+      numEl.addEventListener('input', () => {
+        const v = Number(numEl.value);
+        if (isFinite(v)) {
+          sliderEl.value = v;
+          onChange(v);
+        }
+      });
+      sliderEl.addEventListener('input', () => {
+        const v = Number(sliderEl.value);
+        numEl.value = v;
+        onChange(v);
+      });
+    }
+
+    function initApp() {
+      if (window.lucide) lucide.createIcons();
+
+      // Nav tabs
+      document.getElementById('tab-fire').addEventListener('click', () => switchTab('fire'));
+      document.getElementById('tab-compare').addEventListener('click', () => switchTab('compare'));
+      document.getElementById('tab-ice').addEventListener('click', () => switchTab('ice'));
+      document.getElementById('btn-go-add-scenario').addEventListener('click', () => switchTab('fire'));
+
+      // INR compact vs exact toggle
+      document.getElementById('btn-format-toggle').addEventListener('click', () => {
+        state.compactINR = !state.compactINR;
+        document.getElementById('format-toggle-label').textContent = state.compactINR ? 'Cr / L' : 'Exact ₹';
+        if (state.activeTab === 'fire') renderFire();
+        if (state.activeTab === 'compare') renderCompareView();
+        if (state.activeTab === 'ice') renderIce();
+      });
+
+      // FIRE inputs
+      document.getElementById('fire-current-age').addEventListener('input', e => { state.fire.currentAge = Number(e.target.value); renderFire(); });
+      document.getElementById('fire-retire-age').addEventListener('input', e => { state.fire.retirementAge = Number(e.target.value); renderFire(); });
+      document.getElementById('fire-plan-age').addEventListener('input', e => { state.fire.planUntilAge = Number(e.target.value); renderFire(); });
+
+      bindLinkedPair('fire-corpus', 'fire-corpus-slider', v => { state.fire.amountInvested = v; renderFire(); });
+      bindLinkedPair('fire-expense', 'fire-expense-slider', v => { state.fire.monthlyExpenses = v; renderFire(); });
+      bindLinkedPair('fire-inflation', 'fire-inflation-slider', v => { state.fire.inflationRate = v; renderFire(); });
+      bindLinkedPair('fire-return', 'fire-return-slider', v => { state.fire.expectedReturn = v; renderFire(); });
+      bindLinkedPair('fire-withdrawal', 'fire-withdrawal-slider', v => { state.fire.withdrawalRate = v; renderFire(); });
+
+      document.getElementById('btn-mode-excel').addEventListener('click', () => { state.fire.formulaMode = 'excel'; renderFire(); });
+      document.getElementById('btn-mode-net').addEventListener('click', () => { state.fire.formulaMode = 'net'; renderFire(); });
+
+      document.getElementById('btn-fire-reset').addEventListener('click', () => {
+        state.fire = {
+          currentAge: 55, retirementAge: 65, planUntilAge: 85,
+          monthlyExpenses: 150000, inflationRate: 8.0, withdrawalRate: 4.0,
+          expectedReturn: 7.5, amountInvested: 50000000, formulaMode: 'excel'
+        };
+        syncFireInputsFromState();
+        renderFire();
+        showToast('Restored FIRE.xlsx defaults', 'orange');
+      });
+
+      // FIRE presets
+      const firePresets = {
+        excel: { currentAge: 55, retirementAge: 65, planUntilAge: 85, monthlyExpenses: 150000, inflationRate: 8.0, withdrawalRate: 4.0, expectedReturn: 7.5, amountInvested: 50000000, formulaMode: 'excel' },
+        highInflation: { currentAge: 55, retirementAge: 65, planUntilAge: 85, monthlyExpenses: 150000, inflationRate: 10.0, withdrawalRate: 4.0, expectedReturn: 7.5, amountInvested: 50000000, formulaMode: 'excel' },
+        equityGrowth: { currentAge: 55, retirementAge: 65, planUntilAge: 85, monthlyExpenses: 150000, inflationRate: 8.0, withdrawalRate: 4.0, expectedReturn: 10.0, amountInvested: 50000000, formulaMode: 'excel' },
+        earlyFire: { currentAge: 45, retirementAge: 50, planUntilAge: 85, monthlyExpenses: 120000, inflationRate: 7.0, withdrawalRate: 3.5, expectedReturn: 9.0, amountInvested: 60000000, formulaMode: 'excel' }
+      };
+      document.querySelectorAll('.fire-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = firePresets[btn.dataset.preset];
+          if (preset) {
+            state.fire = { ...preset };
+            syncFireInputsFromState();
+            renderFire();
+            showToast(`Loaded "${btn.textContent}" preset`, 'orange');
+          }
+        });
+      });
+
+      // Save scenario
+      document.getElementById('btn-save-scenario').addEventListener('click', () => {
+        const input = document.getElementById('scenario-name-input');
+        const name = input.value.trim() || `Custom (${state.fire.expectedReturn}% Ret / ${state.fire.inflationRate}% Infl)`;
+        state.scenarios.push({
+          id: 'sc-' + Date.now(),
+          name,
+          locked: false,
+          params: { ...state.fire }
+        });
+        persistScenarios();
+        input.value = '';
+        document.getElementById('scenario-count-badge').textContent = state.scenarios.length;
+        showToast(`Saved "${name}" to Scenarios`, 'orange');
+      });
+
+      // Compare table delegation
+      document.getElementById('compare-table-body').addEventListener('click', e => {
+        const loadBtn = e.target.closest('[data-load-scenario]');
+        if (loadBtn) {
+          const found = state.scenarios.find(s => s.id === loadBtn.dataset.loadScenario);
+          if (found) {
+            state.fire = { ...found.params };
+            syncFireInputsFromState();
+            switchTab('fire');
+            showToast(`Loaded "${found.name}"`, 'orange');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-scenario]');
+        if (delBtn) {
+          state.scenarios = state.scenarios.filter(s => s.id !== delBtn.dataset.delScenario);
+          persistScenarios();
+          renderCompareView();
+          showToast('Scenario removed');
+        }
+      });
+
+      // FIRE table verify delegation
+      document.getElementById('fire-table-body').addEventListener('click', e => {
+        const btn = e.target.closest('[data-verify-fire]');
+        if (btn) openCalcModal('audit', 'fire', Number(btn.dataset.verifyFire));
+      });
+      document.getElementById('btn-audit-fire-yr1').addEventListener('click', () => openCalcModal('audit', 'fire', 0));
+
+      // Export FIRE CSV
+      document.getElementById('btn-export-fire-csv').addEventListener('click', () => {
+        if (!lastFireResult) return;
+        downloadCSV(
+          'FIRE_Projection_INR.csv',
+          ['Age', 'Portfolio_Corpus_INR', 'Annual_Withdrawal_INR', 'Annual_Expense_INR', 'Surplus_Deficit_INR', 'Coverage_Pct'],
+          lastFireResult.rows.map(r => [r.age, r.corpus.toFixed(2), r.withdrawal.toFixed(2), r.annualExpense.toFixed(2), r.surplus.toFixed(2), r.coverage.toFixed(2)])
+        );
+      });
+
+      // ICE inputs
+      bindLinkedPair('ice-period', 'ice-period-slider', v => { state.ice.periodYears = v; renderIce(); });
+      bindLinkedPair('ice-spend', 'ice-spend-slider', v => { state.ice.currentMonthlySpend = v; renderIce(); });
+      bindLinkedPair('ice-rate', 'ice-rate-slider', v => { state.ice.interestRate = v; renderIce(); });
+      document.getElementById('ice-med-share').addEventListener('input', e => { state.ice.medicalSharePct = Number(e.target.value); renderIce(); });
+      document.getElementById('ice-cpi').addEventListener('input', e => { state.ice.cpiRate = Number(e.target.value); renderIce(); });
+      document.getElementById('ice-med-inf').addEventListener('input', e => { state.ice.medicalInflation = Number(e.target.value); renderIce(); });
+      document.getElementById('ice-tax').addEventListener('input', e => { state.ice.taxRate = Number(e.target.value); renderIce(); });
+      bindLinkedPair('ice-cap-app', 'ice-cap-app-slider', v => { state.ice.capAppreciationRate = v; renderIce(); });
+      document.getElementById('ice-ltcg').addEventListener('input', e => { state.ice.ltcgTaxRate = Number(e.target.value); renderIce(); });
+
+      document.getElementById('btn-goal-principal').addEventListener('click', () => { state.ice.capitalGoal = 'principal'; renderIce(); });
+      document.getElementById('btn-goal-real').addEventListener('click', () => { state.ice.capitalGoal = 'real'; renderIce(); });
+      document.getElementById('btn-goal-deplete').addEventListener('click', () => { state.ice.capitalGoal = 'deplete'; renderIce(); });
+      document.getElementById('btn-apply-suggested-app').addEventListener('click', () => {
+        if (lastIceResult && lastIceResult.suggestedAppPct !== null) {
+          state.ice.capAppreciationRate = lastIceResult.suggestedAppPct;
+          syncIceInputsFromState();
+          renderIce();
+          showToast(`Applied ${state.ice.capAppreciationRate}% Capital Appreciation`, 'sky');
+        }
+      });
+
+      document.querySelectorAll('.tax-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ice.taxRate = Number(btn.dataset.tax);
+          document.getElementById('ice-tax').value = state.ice.taxRate;
+          renderIce();
+        });
+      });
+
+      document.getElementById('btn-ice-end').addEventListener('click', () => { state.ice.timing = 'end'; renderIce(); });
+      document.getElementById('btn-ice-start').addEventListener('click', () => { state.ice.timing = 'start'; renderIce(); });
+
+      document.getElementById('btn-apply-mospi-cpi').addEventListener('click', () => {
+        state.ice.cpiRate = 6.09;
+        document.getElementById('ice-cpi').value = 6.09;
+        renderIce();
+        showToast('Applied MoSPI Oct 2026 CPI (6.09%)', 'sky');
+      });
+      document.getElementById('btn-apply-med-bench').addEventListener('click', () => {
+        state.ice.medicalInflation = 13.0;
+        document.getElementById('ice-med-inf').value = 13.0;
+        renderIce();
+        showToast('Applied India Private Medical Inflation (13.0%)', 'sky');
+      });
+
+      document.getElementById('btn-ice-reset').addEventListener('click', () => {
+        state.ice = {
+          periodYears: 25, currentMonthlySpend: 150000, medicalSharePct: 15,
+          cpiRate: 6.09, medicalInflation: 13.0, interestRate: 7.5, taxRate: 30,
+          capAppreciationRate: 4.0, ltcgTaxRate: 12.5, capitalGoal: 'principal', timing: 'end'
+        };
+        syncIceInputsFromState();
+        renderIce();
+        showToast('Reset ICE parameters', 'sky');
+      });
+
+      // ICE table verify delegation
+      document.getElementById('ice-table-body').addEventListener('click', e => {
+        const btn = e.target.closest('[data-verify-ice]');
+        if (btn) openCalcModal('audit', 'ice', Number(btn.dataset.verifyIce));
+      });
+      document.getElementById('btn-audit-ice').addEventListener('click', () => openCalcModal('audit', 'ice', 0));
+
+      // Export ICE CSV
+      document.getElementById('btn-export-ice-csv').addEventListener('click', () => {
+        if (!lastIceResult) return;
+        downloadCSV(
+          'ICE_Capital_Schedule_INR.csv',
+          ['Year', 'Opening_Capital_INR', 'Net_Interest_INR', 'Net_Appreciation_INR', 'Total_Tax_Paid_INR', 'General_CPI_Spend_INR', 'Medical_Spend_INR', 'Closing_Capital_INR'],
+          lastIceResult.rows.map(r => [r.year, r.opening.toFixed(2), r.netInt.toFixed(2), r.netApp.toFixed(2), r.taxPaid.toFixed(2), r.genSpend.toFixed(2), r.medSpend.toFixed(2), r.closing.toFixed(2)])
+        );
+      });
+
+      // Mini Calculator modal controls
+      document.getElementById('btn-open-calc').addEventListener('click', () => openCalcModal('keypad'));
+      document.getElementById('btn-close-calc').addEventListener('click', closeCalcModal);
+      document.getElementById('calc-modal').addEventListener('click', e => {
+        if (e.target.id === 'calc-modal') closeCalcModal();
+      });
+      document.getElementById('calc-tab-keypad').addEventListener('click', () => switchCalcPanel('keypad'));
+      document.getElementById('calc-tab-audit').addEventListener('click', () => switchCalcPanel('audit'));
+
+      document.querySelectorAll('[data-calc]').forEach(btn => {
+        btn.addEventListener('click', () => handleCalcKey(btn.dataset.calc));
+      });
+      document.getElementById('btn-clear-tape').addEventListener('click', () => {
+        state.calc.history = [];
+        renderCalcHistory();
+      });
+      document.getElementById('calc-history').addEventListener('click', e => {
+        const btn = e.target.closest('[data-tape-idx]');
+        if (btn) {
+          const item = state.calc.history[Number(btn.dataset.tapeIdx)];
+          if (item) sendToCalculator(item.res);
+        }
+      });
+
+      document.getElementById('audit-module-select').addEventListener('change', e => {
+        state.calc.auditModule = e.target.value;
+        state.calc.auditIndex = 0;
+        renderAuditPanel();
+      });
+      document.getElementById('audit-row-select').addEventListener('change', e => {
+        state.calc.auditIndex = Number(e.target.value);
+        renderAuditPanel();
+      });
+      document.getElementById('audit-content').addEventListener('click', e => {
+        const btn = e.target.closest('[data-send-expr]');
+        if (btn) sendToCalculator(Number(btn.dataset.sendVal), btn.dataset.sendExpr);
+      });
+
+      // Keyboard support when Mini Calculator keypad is open
+      document.addEventListener('keydown', e => {
+        const modalOpen = !document.getElementById('calc-modal').classList.contains('hidden');
+        if (!modalOpen) return;
+        if (e.key === 'Escape') { closeCalcModal(); return; }
+        if (state.calc.activePanel !== 'keypad') return;
+        if (/^[0-9.+\-*/()^]$/.test(e.key)) {
+          e.preventDefault();
+          handleCalcKey(e.key);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          handleCalcKey('=');
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleCalcKey('BACK');
+        }
+      });
+
+      // Initial renders
+      syncFireInputsFromState();
+      syncIceInputsFromState();
+      renderFire();
+      renderIce();
+      document.getElementById('scenario-count-badge').textContent = state.scenarios.length;
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
